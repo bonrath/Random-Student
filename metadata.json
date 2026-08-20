@@ -1,0 +1,8 @@
+{
+  "name": "Remix Test Random Student Scholarship System",
+  "description": "Production-ready random student scholarship draw system integrated with Firebase Firestore and Google Sheets, supporting Khmer and English, confetti, sound effects, student management, Excel/CSV export, and real-time cloud data synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Battambang', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-battambang: 'Battambang', sans-serif;
+}
+
+:root {
+  font-family: 'Battambang', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+*, ::before, ::after {
+  font-family: 'Battambang', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+body, button, input, select, textarea, option, table, th, td, h1, h2, h3, h4, h5, h6, span, p, div, label {
+  font-family: 'Battambang', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Adjust line-height for clean Khmer diacritics rendering */
+button, input, select, textarea {
+  font-family: 'Battambang', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+

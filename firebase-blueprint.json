@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "Student candidate for scholarship draw",
+      "type": "object",
+      "properties": {
+        "StudentID": { "type": "string", "maxLength": 64 },
+        "Student Name": { "type": "string", "maxLength": 200 },
+        "Phone": { "type": "string", "maxLength": 50 },
+        "Eligible": { "type": "string", "enum": ["Yes", "No"] },
+        "Winner": { "type": "string", "enum": ["Yes", "No"] }
+      },
+      "required": ["StudentID", "Student Name", "Eligible", "Winner"]
+    },
+    "Scholarship": {
+      "title": "Scholarship",
+      "description": "Scholarship program details",
+      "type": "object",
+      "properties": {
+        "ScholarshipID": { "type": "string", "maxLength": 64 },
+        "Scholarship Name": { "type": "string", "maxLength": 200 },
+        "Description": { "type": "string", "maxLength": 1000 },
+        "Quantity": { "type": "number" },
+        "Status": { "type": "string", "enum": ["Active", "Completed", "Pending"] },
+        "Prize": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["ScholarshipID", "Scholarship Name", "Quantity", "Status"]
+    },
+    "Winner": {
+      "title": "Winner",
+      "description": "Winner record from a scholarship draw",
+      "type": "object",
+      "properties": {
+        "DrawID": { "type": "string", "maxLength": 64 },
+        "ScholarshipID": { "type": "string", "maxLength": 64 },
+        "Scholarship Name": { "type": "string", "maxLength": 200 },
+        "StudentID": { "type": "string", "maxLength": 64 },
+        "Student Name": { "type": "string", "maxLength": 200 },
+        "Phone": { "type": "string", "maxLength": 50 },
+        "Prize": { "type": "string", "maxLength": 200 },
+        "DrawDate": { "type": "string", "maxLength": 50 },
+        "DrawTime": { "type": "string", "maxLength": 50 },
+        "DrawBy": { "type": "string", "maxLength": 100 },
+        "Claimed": { "type": "string", "enum": ["Yes", "No"] },
+        "ClaimedDate": { "type": "string", "maxLength": 50 },
+        "ClaimedTime": { "type": "string", "maxLength": 50 },
+        "ClaimedBy": { "type": "string", "maxLength": 100 },
+        "ClaimNotes": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["DrawID", "ScholarshipID", "Scholarship Name", "StudentID", "Student Name", "Prize", "DrawDate", "DrawTime"]
+    },
+    "DrawLog": {
+      "title": "DrawLog",
+      "description": "Audit log entry for drawing system",
+      "type": "object",
+      "properties": {
+        "LogID": { "type": "string", "maxLength": 64 },
+        "ScholarshipID": { "type": "string", "maxLength": 64 },
+        "Action": { "type": "string", "maxLength": 100 },
+        "StudentID": { "type": "string", "maxLength": 64 },
+        "Details": { "type": "string", "maxLength": 500 },
+        "Date": { "type": "string", "maxLength": 50 },
+        "Time": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["LogID", "Action", "Date", "Time"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Application settings and configurations",
+      "type": "object",
+      "properties": {
+        "ApplicationName": { "type": "string", "maxLength": 200 },
+        "DefaultLanguage": { "type": "string", "enum": ["km", "en"] },
+        "ConfettiEnabled": { "type": "boolean" },
+        "SoundEnabled": { "type": "boolean" },
+        "AdminPin": { "type": "string", "maxLength": 20 },
+        "EnableAudio": { "type": "boolean" }
+      },
+      "required": ["ApplicationName", "DefaultLanguage"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": "Student",
+      "description": "Collection of eligible and winning students"
+    },
+    "/scholarships/{scholarshipId}": {
+      "schema": "Scholarship",
+      "description": "Scholarship programs available for lucky draws"
+    },
+    "/winners/{winnerId}": {
+      "schema": "Winner",
+      "description": "Official winner entries with timestamps"
+    },
+    "/logs/{logId}": {
+      "schema": "DrawLog",
+      "description": "System event and draw activity audit trail"
+    },
+    "/settings/app_config": {
+      "schema": "Settings",
+      "description": "Global application preferences"
+    }
+  }
+}

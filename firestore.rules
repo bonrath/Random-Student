@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function isValidStudent(data) {
+      return data.StudentID is string && data.StudentID.size() <= 64 &&
+             data['Student Name'] is string && data['Student Name'].size() <= 200 &&
+             (!('Phone' in data) || data.Phone == null || (data.Phone is string && data.Phone.size() <= 50)) &&
+             data.Eligible in ['Yes', 'No'] &&
+             data.Winner in ['Yes', 'No'];
+    }
+
+    function isValidScholarship(data) {
+      return data.ScholarshipID is string && data.ScholarshipID.size() <= 64 &&
+             data['Scholarship Name'] is string && data['Scholarship Name'].size() <= 200 &&
+             (!('Description' in data) || data.Description == null || (data.Description is string && data.Description.size() <= 1000)) &&
+             data.Quantity is number &&
+             data.Status in ['Active', 'Completed', 'Pending'] &&
+             (!('Prize' in data) || data.Prize == null || (data.Prize is string && data.Prize.size() <= 200));
+    }
+
+    function isValidWinner(data) {
+      return data.DrawID is string && data.DrawID.size() <= 64 &&
+             data.ScholarshipID is string && data.ScholarshipID.size() <= 64 &&
+             data['Scholarship Name'] is string && data['Scholarship Name'].size() <= 200 &&
+             data.StudentID is string && data.StudentID.size() <= 64 &&
+             data['Student Name'] is string && data['Student Name'].size() <= 200 &&
+             (!('Phone' in data) || data.Phone == null || (data.Phone is string && data.Phone.size() <= 50)) &&
+             data.Prize is string && data.Prize.size() <= 200 &&
+             data.DrawDate is string && data.DrawDate.size() <= 50 &&
+             data.DrawTime is string && data.DrawTime.size() <= 50 &&
+             (!('Claimed' in data) || data.Claimed == null || data.Claimed in ['Yes', 'No']) &&
+             (!('ClaimedDate' in data) || data.ClaimedDate == null || (data.ClaimedDate is string && data.ClaimedDate.size() <= 50)) &&
+             (!('ClaimedTime' in data) || data.ClaimedTime == null || (data.ClaimedTime is string && data.ClaimedTime.size() <= 50)) &&
+             (!('ClaimedBy' in data) || data.ClaimedBy == null || (data.ClaimedBy is string && data.ClaimedBy.size() <= 100)) &&
+             (!('ClaimNotes' in data) || data.ClaimNotes == null || (data.ClaimNotes is string && data.ClaimNotes.size() <= 500));
+    }
+
+    function isValidDrawLog(data) {
+      return data.LogID is string && data.LogID.size() <= 64 &&
+             data.Action is string && data.Action.size() <= 100 &&
+             data.Date is string && data.Date.size() <= 50 &&
+             data.Time is string && data.Time.size() <= 50;
+    }
+
+    function isValidSettings(data) {
+      return data.ApplicationName is string && data.ApplicationName.size() <= 200 &&
+             data.DefaultLanguage in ['km', 'en'];
+    }
+
+    // Students collection
+    match /students/{studentId} {
+      allow read: if true;
+      allow create, update: if isValidId(studentId) && isValidStudent(request.resource.data);
+      allow delete: if isValidId(studentId);
+    }
+
+    // Scholarships collection
+    match /scholarships/{scholarshipId} {
+      allow read: if true;
+      allow create, update: if isValidId(scholarshipId) && isValidScholarship(request.resource.data);
+      allow delete: if isValidId(scholarshipId);
+    }
+
+    // Winners collection
+    match /winners/{winnerId} {
+      allow read: if true;
+      allow create, update: if isValidId(winnerId) && isValidWinner(request.resource.data);
+      allow delete: if isValidId(winnerId);
+    }
+
+    // Logs collection
+    match /logs/{logId} {
+      allow read: if true;
+      allow create: if isValidId(logId) && isValidDrawLog(request.resource.data);
+      allow update, delete: if false; // Logs are immutable
+    }
+
+    // Global settings
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isValidId(settingId) && isValidSettings(request.resource.data);
+    }
+
+    // Connection test document
+    match /test/{docId} {
+      allow read, write: if true;
+    }
+
+    // Default fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
